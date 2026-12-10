@@ -1,0 +1,20 @@
+# /etc/systemd/system/observer-cam.service on the Pi.
+[Unit]
+Description=observer camera sender
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=loki
+SupplementaryGroups=video
+EnvironmentFile=/etc/observer-cam.env
+ExecStart=/usr/bin/python3 /opt/observer-cam/cam.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
