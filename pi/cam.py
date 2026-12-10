@@ -15,7 +15,8 @@ from websockets.sync.client import connect
 
 URL = os.environ.get("OBSERVER_URL", "ws://10.10.12.213:8090/cam")
 TOKEN = os.environ["OBSERVER_CAMERA_TOKEN"]
-DEVICE = os.environ.get("OBSERVER_DEVICE", "/dev/video0")
+# The by-id path survives a replug; /dev/videoN does not.
+DEVICE = os.environ.get("OBSERVER_DEVICE", "/dev/v4l/by-id/usb-ARKMICRO_USB2.0_PC_CAMERA-video-index0")
 QUALITY = int(os.environ.get("OBSERVER_JPEG_QUALITY", "80"))
 FPS = int(os.environ.get("OBSERVER_FPS", "30"))
 HEADER = struct.Struct("<Id")
