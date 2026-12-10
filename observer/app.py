@@ -65,8 +65,12 @@ class Viewer:
 
 
 class Hub:
-    def __init__(self, faces, people_path, threshold, loop):
+    def __init__(self, faces, people_path, threshold, loop, max_fps=8.0):
         self.faces = faces
+        # The GPU is shared with zyx-tw/embed (roll's photo vectors): a model
+        # running flat out makes those 3.5 times slower, so cap the model's rate.
+        # The video itself is not capped.
+        self.min_interval = 1.0 / max_fps if max_fps > 0 else 0.0
         self.people_path = people_path
         self.threshold = threshold
         self.loop = loop
@@ -133,6 +137,7 @@ class Hub:
             done = time.time()
             text = json.dumps({"type": "faces", "seq": seq, "captured": captured, "received": received, "started": started, "done": done, "faces": found})
             self.loop.call_soon_threadsafe(self.send_text, text)
+            time.sleep(max(0.0, self.min_interval - (time.time() - started)))
 
 
 def cookies_of(request):
@@ -292,6 +297,7 @@ def load_config():
         "data": env.get("OBSERVER_DATA", "/var/lib/observer"),
         "threshold": float(env.get("OBSERVER_THRESHOLD", "0.45")),
         "device": env.get("OBSERVER_DEVICE", "GPU"),
+        "max_fps": float(env.get("OBSERVER_MAX_FPS", "8")),
         "web_port": int(env.get("OBSERVER_WEB_PORT", "8080")),
         "camera_port": int(env.get("OBSERVER_CAMERA_PORT", "8090")),
     }
@@ -305,7 +311,7 @@ async def serve(config):
     store = Store(os.path.join(config["data"], "observer.db"))
     gate = Gate(config["auth_origin"], "observer", config["origin"], config["auth_key"], store.spend)
     faces = Faces(os.path.join(config["data"], "models"), config["device"])
-    hub = Hub(faces, os.path.join(config["data"], "people.json"), config["threshold"], asyncio.get_running_loop())
+    hub = Hub(faces, os.path.join(config["data"], "people.json"), config["threshold"], asyncio.get_running_loop(), config["max_fps"])
     threading.Thread(target=hub.run, daemon=True).start()
     runners = []
     for app, port in ((make_web(config, gate, store, hub), config["web_port"]), (make_camera(config, hub), config["camera_port"])):
