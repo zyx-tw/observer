@@ -78,7 +78,7 @@ def run(reader):
         print("connected", URL, flush=True)
         while True:
             frame, captured = reader.next()
-            ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
+            _, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
             seq = (seq + 1) & 0xFFFFFFFF
             ws.send(HEADER.pack(seq, captured) + jpeg.tobytes())
 
