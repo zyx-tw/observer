@@ -38,6 +38,7 @@ curl -s http://localhost:8080/health
 | `OBSERVER_CAMERA_TOKEN` | the bearer token the Pi sends | required |
 | `OBSERVER_ORIGIN` | the page's origin, for sign-in and the stream's Origin check | `https://observer.zyx.tw` |
 | `OBSERVER_THRESHOLD` | the cosine a face must reach to get a name | `0.45` |
+| `OBSERVER_MAX_FPS` | how often the model runs while someone watches; the video is not capped | `8` |
 | `OBSERVER_DEVICE` | `GPU` or `CPU` for the models | `GPU` |
 | `OBSERVER_DATA` | sessions, models and `people.json` | `/var/lib/observer` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | where OTLP/HTTP JSON logs go | off |
@@ -67,5 +68,7 @@ The models were chosen by measurement on the real hardware (`bench/`, 3 runs ove
 | SCRFD 500M, 320 x 240 | Pi 4, 4 threads | 65 ms |
 | ArcFace w600k_r50 | N150 GPU | 28 ms |
 | ArcFace w600k_r50 | N150 CPU, OpenVINO, 4 threads | 137 ms |
+
+The GPU is shared with zyx-tw/embed. With the model running flat out (15.7 fps), a roll photo vector takes 19.1 s instead of 5.4 s; capped at 8 fps it takes 10.5 s, at 4 fps 7.3 s (3 photos each). The model runs only while a page is open.
 
 The InsightFace weights are for non-commercial research use only.
