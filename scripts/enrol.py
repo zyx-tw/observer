@@ -5,7 +5,10 @@
 # and writes or updates the person in people.json (vectors and the chosen file
 # list only).
 #
-#   python3 scripts/enrol.py --name Loki --faces export.json --people people.json [--min 0.55] [--keep 20]
+#   python3 scripts/enrol.py --name 詹詠翔 --id <keycloak id> --faces export.json --people people.json [--min 0.55] [--keep 20] [--need 5]
+#
+# A person with fewer than --need faces left after the check is not enrolled
+# (exit 2). scripts/forget.py removes a person again.
 import argparse
 import json
 import os
@@ -22,6 +25,9 @@ def main():
     # a blurred, side-on or mislabelled face would widen what counts as this person.
     parser.add_argument("--min", type=float, default=0.55)
     parser.add_argument("--keep", type=int, default=20)
+    parser.add_argument("--need", type=int, default=5)
+    # The person's Keycloak id, so a removal request can be matched to them.
+    parser.add_argument("--id", default=None)
     args = parser.parse_args()
 
     with open(args.faces) as file:
@@ -38,6 +44,10 @@ def main():
         mark = "keep" if i in chosen else "drop"
         print(f"{mark}  {agree[i]:.2f}  {faces[i]['labeled_by']:5s}  {faces[i]['taken_at'][:10]}  {faces[i]['name']}")
 
+    if len(chosen) < args.need:
+        print(f"{args.name}: only {len(chosen)} of {len(faces)} faces agree, {args.need} needed; not enrolled")
+        raise SystemExit(2)
+
     people = {"people": []}
     if os.path.exists(args.people):
         with open(args.people) as file:
@@ -46,6 +56,7 @@ def main():
     people["people"].append(
         {
             "name": args.name,
+            "id": args.id,
             "source": "gallery.winlab.tw",
             "files": [{"photo": faces[i]["photo"], "face": faces[i]["face"], "name": faces[i]["name"]} for i in chosen],
             "vectors": [[round(float(v), 6) for v in vectors[i]] for i in chosen],

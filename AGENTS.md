@@ -16,6 +16,7 @@
 
 - Nothing from the camera is written to disk: no frames, no clips, no faces of unknown people. Frames live in memory until the next one replaces them.
 - Only enrolled people get a name; everyone else is "unknown" and leaves no trace.
+- Enrol only current lab members on portal's list, never alumni or guests, with at least 5 faces that agree. Anyone asking to be removed is removed at once with `scripts/forget.py`.
 - people.json holds vectors and the list of gallery files they came from, never photos.
 - The page and the stream both check the session and ask auth.zyx.tw whether it still stands. The stream checks Origin.
 - Log with `otel.log()`: counts, timings and error types. Never images, vectors, names or tokens.

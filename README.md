@@ -28,8 +28,9 @@ curl -s http://localhost:8080/health
 1. Run `sh deploy/install.sh` as root on the CT: it builds the Python environment.
 2. Install the land agent with app `observer`, write `/srv/apps/observer/env` from `deploy/env.example`, and copy `deploy/hardening.conf` into `/etc/systemd/system/carrel-app-observer.service.d/`.
 3. On the Pi, copy `pi/cam.py` to `/opt/observer-cam/`, write `/etc/observer-cam.env` with the same camera token, and enable `pi/observer-cam.service`.
-4. Enrol a person: export their faces with `scripts/gallery-faces.sql`, then run `python3 scripts/enrol.py --name <name> --faces export.json --people /var/lib/observer/people.json`.
-5. Open https://observer.zyx.tw.
+4. Enrol a person: export their faces with `scripts/gallery-faces.sql`, then run `python3 scripts/enrol.py --name <name> --id <keycloak id> --faces export.json --people /var/lib/observer/people.json`. Enrol only current lab members (portal's member list), with at least 5 faces that agree.
+5. Remove a person at once: `python3 scripts/forget.py --people /var/lib/observer/people.json <name or keycloak id>`.
+6. Open https://observer.zyx.tw.
 
 ## Configuration
 
