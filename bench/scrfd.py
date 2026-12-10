@@ -1,7 +1,7 @@
 # SCRFD detector + ArcFace recogniser on onnxruntime or OpenVINO, at any input size.
 # Same decoding as zyx-tw/embed embed/faces.py, with the input size as a parameter.
-import numpy as np
 import cv2
+import numpy as np
 
 ARCFACE_POINTS = np.array(
     [[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.5493, 92.3655], [70.7299, 92.2041]],
