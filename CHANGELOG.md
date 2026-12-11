@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/zyx-tw/observer/compare/v0.1.0...v0.2.0) (2026-12-11)
+
+
+### Features
+
+* owner-only review page for proposed members ([#10](https://github.com/zyx-tw/observer/issues/10)) ([385bd23](https://github.com/zyx-tw/observer/commit/385bd23c270f6bba1bc2c59b29649872d56b739d))
+
 ## 0.1.0 (2026-12-10)
 
 
