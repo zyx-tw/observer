@@ -11,6 +11,7 @@
 import asyncio
 import json
 import os
+import re
 import struct
 import threading
 import time
@@ -140,6 +141,17 @@ class Hub:
             time.sleep(max(0.0, self.min_interval - (time.time() - started)))
 
 
+REVIEW_NAME = re.compile(r"^[a-z0-9_-]{1,64}\.(html|css|jpg)$")
+
+
+def review_file(data, name):
+    """The path of a file in <data>/review, or None for any other name."""
+    if not REVIEW_NAME.match(name):
+        return None
+    path = os.path.join(data, "review", name)
+    return path if os.path.isfile(path) else None
+
+
 def cookies_of(request):
     return {key: morsel for key, morsel in request.cookies.items()}
 
@@ -179,6 +191,18 @@ def make_web(config, gate, store, hub):
     @routes.get("/view.css")
     async def style(request):
         return web.FileResponse(os.path.join(WEB_DIR, "view.css"), headers=NO_STORE)
+
+    @routes.get("/review/{name}")
+    async def review(request):
+        # Candidates proposed for enrolment, for the owner to check before
+        # scripts/enrol.py runs. The folder is written by hand and emptied
+        # once the owner has decided.
+        if not await session(request):
+            raise web.HTTPFound("/auth/start", headers=NO_STORE)
+        path = review_file(config["data"], request.match_info["name"])
+        if not path:
+            raise web.HTTPNotFound(headers=NO_STORE)
+        return web.FileResponse(path, headers={**NO_STORE, "content-security-policy": "default-src 'self'; frame-ancestors 'none'"})
 
     @routes.get("/auth/start")
     async def start(request):
