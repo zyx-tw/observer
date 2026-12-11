@@ -4,6 +4,10 @@
 
 <p><strong>A live view of the lab camera that puts a box and a name on each face.</strong></p>
 
+[![License](https://img.shields.io/github/license/zyx-tw/observer?style=flat-square)](LICENSE)
+
+**English** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
+
 </div>
 
 A Raspberry Pi sends the USB camera's frames to a small server on enderchest. The server finds faces on the Intel GPU and names the ones it knows. The page shows each frame as soon as it arrives, with the boxes on top. Nothing is recorded.
@@ -73,3 +77,31 @@ The models were chosen by measurement on the real hardware (`bench/`, 3 runs ove
 The GPU is shared with zyx-tw/embed. With the model running flat out (15.7 fps), a roll photo vector takes 19.1 s instead of 5.4 s; capped at 8 fps it takes 10.5 s, at 4 fps 7.3 s (3 photos each). The model runs only while a page is open.
 
 The InsightFace weights are for non-commercial research use only.
+
+## For AI agents
+
+Facts for coding agents and LLM tools. The rules for changing the code are in [AGENTS.md](AGENTS.md).
+
+- **Summary**: Python server that receives camera frames from a Raspberry Pi, streams them to a signed-in page and names enrolled faces on an Intel GPU.
+- **Type**: service
+- **Interfaces**: HTTP `https://observer.zyx.tw` (page and viewer stream), camera port 8090 (frames from the Pi, bearer token), `GET /health`
+- **Install**: `sh deploy/install.sh` as root on the host
+- **Run**: land starts it from `deploy/` after a merge to `main`
+- **Verify**: `python3 -m unittest discover -s tests -t .`
+- **Config**: `OBSERVER_CAMERA_TOKEN`, `OBSERVER_ORIGIN`, `OBSERVER_THRESHOLD`, `OBSERVER_MAX_FPS`, `OBSERVER_DEVICE`, `OBSERVER_DATA`, `OTEL_EXPORTER_OTLP_ENDPOINT`
+- **Secrets**: the camera token, in the env file of the server and of the Pi. Sessions and face vectors stay in `OBSERVER_DATA`.
+- **Limits**: one camera and one owner. Nothing from the camera goes to disk. The InsightFace weights are for non-commercial research only.
+
+## Development
+
+```sh
+git clone https://github.com/zyx-tw/observer && cd observer
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests -t .
+```
+
+CI runs ruff and the unit tests. A merge to main deploys through land.
+
+## License
+
+[MIT](LICENSE). The InsightFace model weights keep their own non-commercial license.
