@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/zyx-tw/observer/compare/v0.2.0...v0.2.1) (2026-12-19)
+
+
+### Bug fixes
+
+* **copy:** English UI says Login and Logout ([#13](https://github.com/zyx-tw/observer/issues/13)) ([2220f71](https://github.com/zyx-tw/observer/commit/2220f71f6e56edd386111486f3817f1ac79842ed))
+
 ## [0.2.0](https://github.com/zyx-tw/observer/compare/v0.1.0...v0.2.0) (2026-12-11)
 
 
